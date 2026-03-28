@@ -28,13 +28,23 @@ bool obs_module_load(void)
 	     "[riptheai] Loading obs-riptheai-plugin v%s",
 	     RIPTHEAI_PLUGIN_VERSION);
 
-	/* Initialize subsystems */
+	/* Initialize non-vendor subsystems */
 	health_init();
 	profiler_init();
-	vendor_init(); /* Must be last — registers WS requests that call health/profiler */
 
-	blog(LOG_INFO, "[riptheai] Plugin loaded successfully");
+	blog(LOG_INFO, "[riptheai] Plugin loaded — waiting for post_load to register vendor");
 	return true;
+}
+
+/*
+ * obs_module_post_load — called AFTER all plugins are loaded.
+ * This is where vendor registration MUST happen, because obs-websocket
+ * needs to be loaded first for the proc handler to be available.
+ */
+void obs_module_post_load(void)
+{
+	vendor_init();
+	blog(LOG_INFO, "[riptheai] Vendor requests registered");
 }
 
 void obs_module_unload(void)
